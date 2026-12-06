@@ -14,6 +14,7 @@ A small chat app that talks to a language model running on your own local machin
 
 ## How it works
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TB
   browser["Browser<br/>(React app)"] 
 
