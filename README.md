@@ -14,12 +14,18 @@ A small chat app that talks to a language model running on your own local machin
 
 ## How it works
 ```mermaid
-flowchart LR
-  browser["Browser (React app)"] -->|"localhost:8080"| nginx
+flowchart TB
+  browser["Browser<br/>(React app)"] 
+
   subgraph docker["Docker container"]
-    nginx["nginx: serve build, proxy /api/"]
+    nginx["nginx<br/>serves React build<br/>proxies /v1 to LM Studio"]
   end
-  nginx -->|"host.docker.internal:1234/v1/ (streamed)"| lms["LM Studio on the host"]
+
+  lmstudio["LM Studio<br/>(running on the host)"]
+
+  browser -->|"localhost:8080"| nginx
+
+  nginx -->|"host.docker.internal:1234/v1"| lmstudio
 ```
 
 The browser only talks to nginx. nginx serves the built React and forwards `/api/*` to LM Studio's `/v1/*`, with `proxy_buffering off` so tokens reach the browser as they are generated.
