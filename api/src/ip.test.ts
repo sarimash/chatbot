@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { isBlockedAddress } from './ip'
+import { isBlockedAddress } from './ip.ts'
 
 test.each([
   '127.0.0.1', '169.254.169.254', '172.31.255.255', '192.168.65.254',
