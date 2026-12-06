@@ -1,6 +1,6 @@
 # Chatbot
 
-A small chat app that talks to a language model running on your own local machine through [LM Studio](https://lmstudio.ai)'s OpenAI-compatible API. Replies stream in token-by-token, and nothing leaves your computer.
+A local-first chatbot and web page summarizer, powered by a model running on your own machine through LM Studio. Conversations stay on your computer; the only outside request is fetching the page you ask it to summarize. 
 
 ![Chatbot screenshot](docs/strawberry.png)
 
@@ -11,29 +11,59 @@ A small chat app that talks to a language model running on your own local machin
 - Editable system prompt, sent with every request but kept out of the chat history
 - Conversation, selected model and system prompt are remembered across reloads
 - Clear messages when LM Studio is unreachable or has no model loaded
+- Summarize Page: paste a URL and get a 3-5 sentence summary, streamed, with a Stop button
 
 ## How it works
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
-flowchart TB
-  browser["Browser<br/>(React app)"] 
+![How it works](docs/architecture.svg)
 
-  subgraph docker["Docker container"]
-    nginx["nginx<br/>serves React build<br/>proxies /v1 to LM Studio"]
-  end
-
-  lmstudio["LM Studio<br/>(running on the host)"]
-
-  browser -->|"localhost:8080"| nginx
-
-  nginx -->|"host.docker.internal:1234/v1"| lmstudio
-```
-
-The browser only talks to nginx. nginx serves the built React and forwards `/api/*` to LM Studio's `/v1/*`, with `proxy_buffering off` so tokens reach the browser as they are generated.
+The browser only talks to nginx. nginx serves the built React and forwards `/api/*` to LM Studio's `/v1/*`, with `proxy_buffering off` so tokens reach the browser as they are generated, and forwards `/tools/*` to the api service, which fetches pages for the summarizer.
 
 - **Streaming:** `fetch` with `stream: true`, read through a `ReadableStream` reader. Lines are parsed in `src/sse.ts`, which hands back any half-received line to be joined with the next chunk.
 - **Stop:** an `AbortController` cancels the request. Text that has already arrived is kept.
 - **System prompt:** added to each request on the way out, never stored with the messages.
+- **Fetcher:** the api service (api/src/) fetches the page server-side, since browsers can't fetch other sites because of CORS, then strips scripts, navigation and footers, keeping up to 12,000 characters of text.
+- **Summarizer:** uses the fetcher to fetch a page, then the browser sends the text to LM Studio through the same streaming path chat uses, with a built-in system prompt. The api never talks to the model.
+
+## Security
+[`safe-fetch.ts`](api/src/safe-fetch.test.ts) and [`ip.ts`](api/src/ip.ts) protect against server-side request forgery (SSRF). The api:
+- runs as a non-root user (`USER node`) and isn't published to the host.
+- blocks private, loopback, link-local and cloud-metadata addresses, including IPv6 and IPv4-mapped forms.
+- re-checks the address on every redirect, stopping with an error after three redirects.
+- connects only to the IP it already checked, preventing DNS rebinding (second DNS answer swapping in an untested address) while still checking the TLS certificate against the real hostname.
+- has a 10s timeout, 2MB size cap, accepts only HTML and plain text, and rejects compressed responses and credentials in URLs.
+- is covered by tests ("safe-fetch.test.ts", "ip.test.ts").
+- manual SSRF test cases are in [`docs/user-tests.md`](docs/user-tests.md).
+
+## Page Fetcher API
+`POST /tools/fetch-page`, through nginx at `http://localhost:8080` (or Vite at `:5173` in development).
+
+Request:
+```json
+{ "url": "https://example.com/article" }
+```
+
+Response (200):
+```json
+{ "title": "Page Title", "text": "Plain text of the page...", "truncated": false }
+```
+
+Errors return `{ "error": "message" }`:
+
+| Status | When |
+|---|---|
+| 400 | Not a valid URL, not http/https, contains a username or password, or the body isn't JSON |
+| 403 | The host resolves to a blocked address (private, loopback, link-local, etc.) |
+| 404 | Any other path or method |
+| 413 | Request body over 10 KB, or page over 2 MB |
+| 415 | The page isn't HTML or plain text, or response is compressed |
+| 502 | Host not found, connection failed or cut off, non-2xx response, or more than 3 redirects |
+| 504 | Page took longer than 10 seconds |
+
+Try it from PowerShell:
+```
+curl.exe -X POST http://localhost:8080/tools/fetch-page -H "Content-Type: application/json" --data "@req.json"
+```
+
 
 ## Run it with Docker
 
@@ -43,18 +73,42 @@ The browser only talks to nginx. nginx serves the built React and forwards `/api
   ```
   docker compose up --build
   ```
-3. Open http://localhost:8080 .
+3. Open http://localhost:8080.
+
+This starts two containers:
+
+| Service | What it does | Reachable from |
+|---|---|---|
+| `web` | nginx: serves the app, routes `/api/*` to LM Studio and `/tools/*` to the api | your browser, at localhost:8080 |
+| `api` | Node page fetcher | only the `web` container. No port is published to your machine. |
 
 ## Run it for development
-Needs Node 22.
+Needs Node 22.18 or later (the api runs its TypeScript directly with Node).
+
+Start the web app and the page fetcher in two terminals:
+
 ```
+# terminal 1: web app
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 . The Vite dev server proxies `/api` to LM Studio on `127.0.0.1:1234`, the same way nginx does in Docker. 
+```
+# terminal 2: page fetcher
+cd api
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The Vite dev server proxies `/api` to LM Studio on `127.0.0.1:1234` and `/tools` to the api on `127.0.0.1:3000`, the same way nginx does in Docker. 
+
+From the root:
 `npm run build` type-checks and builds, and `npm run lint` fails on any warning.
-`npm test` runs the unit and component tests
+`npm test` runs the unit and component tests.
+
+From `api/`: 
+`npm test` runs unit and component tests
+`npm run typecheck` runs the type-check
 
 ## Windows setup notes
 
@@ -71,5 +125,14 @@ Built and tested on Windows 11 with Docker Desktop.
 | "Can't reach LM Studio. Is the server running?" | The server isn't started, the port isn't 1234, or "Serve on Local Network" is off. Check Windows Firewall if everything else looks right. |
 | "No models found" | No model is loaded in LM Studio. Load one and press Try Again. |
 | The reply never starts | The model may still be loading, or it is too large for your machine. Try a smaller one. |
+| "Can't reach the page fetcher" | The api isn't running. In Docker, check `docker compose ps`; in development, start it with `npm run dev` in `api/`. |
+| "That address is not allowed" | localhost and intranet URLs are intentionally blocked. |
+| "Only HTML and plain text pages are supported" | PDFs and similar files are unsupported. |
+| "The page took too long to respond" | The site is slow or blocking automated requests. |
 
-Manual test cases are in [docs/user-tests.md](docs/user-tests.md)
+## Limitations
+- Pages that build their content with JavaScript come back nearly empty, because there is no browser rendering.
+- Long pages are cut off at 12,000 characters, and the app tells the user when that happens.
+- Summaries aren't saved across reloads, unlike chat.
+
+Manual test cases are in [docs/user-tests.md](docs/user-tests.md).
