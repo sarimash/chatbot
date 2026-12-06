@@ -89,7 +89,7 @@ function Summarize({ model }: { model: string }) {
                   The page was long, so only the first part was summarized.
                 </p>
               )}
-              <p className="whitepace-pre-wrap">{summary}</p>
+              <p className="whitespace-pre-wrap">{summary}</p>
               {error && <p className="py-2 text-red-600 dark:text-red-400">{error}</p>}
             </div>
         </div>
