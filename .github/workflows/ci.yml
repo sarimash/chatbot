@@ -48,3 +48,32 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+  
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: chatbot-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Build api image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          tags: chatbot-api:ci
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Check nginx config
+        run: >
+          docker run --rm
+          --add-host api:127.0.0.1
+          --add-host host.docker.internal:127.0.0.1
+          chatbot-web:ci nginx -t
