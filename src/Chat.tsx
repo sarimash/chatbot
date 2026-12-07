@@ -13,8 +13,6 @@ function Chat({ model }: { model: string }) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<AbortController | null>(null)
 
-  const x: number = 'oops'
-
   useEffect(() => {
     // Wait until streaming is done so we don't write on every token
     if (!loading) save('messages', messages)
