@@ -111,7 +111,7 @@ From `api/`:
 `npm test` runs unit and component tests
 `npm run typecheck` runs the type-check
 
-**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these checks on every pull request and every push to `main`: lint, build and tests for the web app, and typecheck and tests for the api. A failing step fails the check on the PR.
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these checks on every pull request and every push to `main`: lint, build and tests for the web app, and typecheck and tests for the api, and a build of both Docker images with an nginx config check. A failing step fails the check on the PR.
 
 ## Windows setup notes
 
