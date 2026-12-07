@@ -1,0 +1,11 @@
+services:
+  web:
+    image: ghcr.io/sarimash/chatbot-web:latest
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  api:
+    image: ghcr.io/sarimash/chatbot-api:latest

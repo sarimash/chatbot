@@ -66,7 +66,6 @@ Try it from PowerShell:
 curl.exe -X POST http://localhost:8080/tools/fetch-page -H "Content-Type: application/json" --data "@req.json"
 ```
 
-
 ## Run it with Docker
 
 1. Start LM Studio's server and load a model (see [Windows setup notes](#windows-setup-notes)).
@@ -83,6 +82,16 @@ This starts two containers:
 |---|---|---|
 | `web` | nginx: serves the app, routes `/api/*` to LM Studio and `/tools/*` to the api | your browser, at localhost:8080 |
 | `api` | Node page fetcher | only the `web` container. No port is published to your machine. |
+
+## Run the published images
+
+Every merge to `main` publishes both images to GitHub Container Registry, tagged `latest` and with the commit (`sha-<commit>`). To run them wtihout building:
+
+```
+docker compose -f docker-compose.release.yml up
+```
+
+Then open http://localhost:8080. LM Studio still needs to be running on your machine.
 
 ## Run it for development
 Needs Node 22.18 or later (the api runs its TypeScript directly with Node).
@@ -112,7 +121,7 @@ From `api/`:
 `npm test` runs unit and component tests
 `npm run typecheck` runs the type-check
 
-**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these checks on every pull request and every push to `main`: lint, build and tests for the web app, and typecheck and tests for the api, and a build of both Docker images with an nginx config check. A failing step fails the check on the PR.
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these checks on every pull request and every push to `main`: lint, build and tests for the web app, and typecheck and tests for the api, and a build of both Docker images with an nginx config check. A failing step fails the check on the PR. On successful merges to main, publishes both images to GitHub Container Registry.
 
 ## Windows setup notes
 
