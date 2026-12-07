@@ -15,6 +15,8 @@ export default defineConfig({
     },
   },
   test: {
+    // api/ has its own package and tests; run those from api/
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
   },

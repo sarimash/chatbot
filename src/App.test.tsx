@@ -44,7 +44,7 @@ async function send(text: string) {
   return user
 }
 
-const bubbles = () => document.querySelectorAll('.whitespace-pre-wrap')
+const bubbles = () => document.querySelectorAll('[data-role]')
 
 beforeEach(() => {
   requests = []
