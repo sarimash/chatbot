@@ -34,6 +34,7 @@ The browser only talks to nginx. nginx serves the built React and forwards `/api
 - has a 10s timeout, 2MB size cap, accepts only HTML and plain text, and rejects compressed responses and credentials in URLs.
 - is covered by tests ("safe-fetch.test.ts", "ip.test.ts").
 - manual SSRF test cases are in [`docs/user-tests.md`](docs/user-tests.md).
+- Dependabot keeps npm packages, Docker base images and GitHub Actions up to date, and CodeQL scans the code on every PR and weekly.
 
 ## Page Fetcher API
 `POST /tools/fetch-page`, through nginx at `http://localhost:8080` (or Vite at `:5173` in development).
