@@ -93,6 +93,7 @@ function Chat({ model }: { model: string }) {
         {messages.map((m, i) => (
           <div
              key={i}
+             data-role={m.role}
              className={
               m.role === 'user'
                 ? 'ml-auto max-w-[80%] whitespace-pre-wrap rounded-lg bg-blue-600 px-3 py-2 text-white'
