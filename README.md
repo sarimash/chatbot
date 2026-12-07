@@ -1,4 +1,5 @@
 # Chatbot
+[![CI](https://github.com/sarimash/chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/sarimash/chatbot/actions/workflows/ci.yml)
 
 A local-first chatbot and web page summarizer, powered by a model running on your own machine through LM Studio. Conversations stay on your computer; the only outside request is fetching the page you ask it to summarize. 
 
@@ -109,6 +110,8 @@ From the root:
 From `api/`: 
 `npm test` runs unit and component tests
 `npm run typecheck` runs the type-check
+
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these checks on every pull request and every push to `main`: lint, build and tests for the web app, and typecheck and tests for the api. A failing step fails the check on the PR.
 
 ## Windows setup notes
 
