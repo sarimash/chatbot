@@ -67,8 +67,9 @@ function Chat({ model }: { model: string }) {
     <div>
       <div className="pb-2 flex items-center gap-2">
         <details className="flex-1">
-          <summary className="cursor-pointer text-slate-500">System Prompt</summary>
+          <summary id="system-prompt-label" className="cursor-pointer text-slate-500">System Prompt</summary>
           <textarea
+            aria-labelledby="system-prompt-label"
             rows={3}
             value={systemPrompt}
             placeholder="e.g. You are a concise assistant. Keep answers short."
@@ -100,6 +101,7 @@ function Chat({ model }: { model: string }) {
                 : 'max-w-[80%] whitespace-pre-wrap rounded-lg bg-slate-100 px-3 py-2 dark:bg-slate-800'
              }
           >
+            <span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>
             {m.content}
           </div>
         ))}
@@ -109,7 +111,11 @@ function Chat({ model }: { model: string }) {
       {error && <p className="py-2 text-red-600 dark:text-red-400">{error}</p>}
 
       <form onSubmit={handleSubmit} className="flex gap-2 pt-2">
+        <label htmlFor="chat-input" className="sr-only">
+          Message
+        </label>
         <textarea
+          id="chat-input"
           rows={2}
           value={input}
           placeholder="Ask something"
