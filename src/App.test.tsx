@@ -244,3 +244,18 @@ test('Try again moves focus to the model picker', async () => {
   await user.click(await screen.findByRole('button', { name: 'Try again' }))
   expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Model' }))
 })
+
+test('auto-scroll glides by default', async () => {
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+  render(<App />)
+  await send('hi')
+  expect(scroll).toHaveBeenLastCalledWith({ behavior: 'smooth' })
+})
+
+test('auto-scroll jumps instead of gliding when reduced motion is on', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)'}))
+  const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+  render(<App />)
+  await send('hi')
+  expect(scroll).toHaveBeenLastCalledWith({ behavior: 'auto' })
+})
