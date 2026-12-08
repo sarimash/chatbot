@@ -29,6 +29,7 @@ Tools: axe DevTools (browser extension) and the Lighthouse accessibility audit i
 | 10 | Input borders 1.48:1 (light) and 2.36:1 (dark), need 3:1 | 1.4.11 | All inputs, model picker | Manual (calculated) | SCRUM-40 | Fixed |
 | 11 | "Fetching the page..." uses the same gray as #3 (3.74:1 in dark mode), shown too briefly for scanners | 1.4.3 | Summarize Page | Manual (code review) | SCRUM-40 | Fixed |
 | 12 | Smooth auto-scroll ignores the reduced-motion setting | Best practice (related: 2.3.3, AAA) | Chat | Manual (code review) | SCRUM-40 | Fixed |
+| 13 | Tab list sits outside any landmark | Best practice (related: 1.3.1) | All screens | automated test (axe-core, SCRUM-41) | SCRUM-41 | Fixed |
 
 Automated tools (axe, Lighthouse) found 3 of these 12 issues. The rest came from code review and are confirmed or updated in each fix ticket.
 
