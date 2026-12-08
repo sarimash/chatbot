@@ -44,7 +44,7 @@ async function summarize(address: string) {
   const user = userEvent.setup()
   render(<App />)
   await screen.findByRole('option', { name: 'qwen-4b' })
-  await user.click(screen.getByRole('button', { name: 'Summarize Page' }))
+  await user.click(screen.getByRole('tab', { name: 'Summarize Page' }))
   await user.type(screen.getByPlaceholderText('https://example.com/article'), address)
   await user.click(screen.getByRole('button', { name: 'Summarize' }))
   return user

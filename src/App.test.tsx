@@ -135,3 +135,49 @@ test('a failed request shows the error and leaves no empty reply', async () => {
   await screen.findByText("Can't reach LM studio. Is the server running?")
   expect(bubbles()).toHaveLength(1)
 })
+
+test('every control has an accessible name', async () => {
+  render(<App />)
+  await screen.findByRole('option', { name: 'qwen-4b' })
+
+  expect(screen.getByRole('combobox', { name: 'Model' })).toBeTruthy()
+  expect(screen.getByRole('textbox', { name: 'Message' })).toBeTruthy()
+  expect(screen.getByRole('textbox', { name: 'System Prompt' })).toBeTruthy()
+
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Summarize Page' }))
+  expect(screen.getByRole('textbox', { name: 'Page URL' })).toBeTruthy()
+})
+
+test('tabs follow the ARIA tabs pattern and switch with the arrow keys', async () => {
+  render(<App />)
+  const user = userEvent.setup()
+  const chat = await screen.findByRole('tab', { name: 'Chat' })
+  const summarize = screen.getByRole('tab', { name: 'Summarize Page'})
+
+  expect(chat.getAttribute('aria-selected')).toBe('true')
+  expect(summarize.getAttribute('tabindex')).toBe('-1')
+  expect(screen.getByRole('tabpanel', { name: 'Chat' })).toBeTruthy()
+  
+  chat.focus()
+  await user.keyboard('{ArrowRight}')
+  expect(summarize.getAttribute('aria-selected')).toBe('true')
+  expect(document.activeElement).toBe(summarize)
+  expect(screen.getByRole('tabpanel', { name: 'Summarize Page' })).toBeTruthy()
+  expect(screen.queryByRole('tabpanel', { name: 'Chat' })).toBeNull()
+
+  await user.keyboard('{ArrowRight}')
+  expect(document.activeElement).toBe(chat)
+})
+
+test('chat messages say who is speaking', async () => {
+  render(<App />)
+  await send('hi')
+  await waitFor(() => expect(requests).toHaveLength(1))
+  push(chunk('hello'))
+  finish()
+  await screen.findByRole('button', { name: 'Send' })
+
+  const [question, reply] = bubbles()
+  expect(question.textContent).toBe('You: hi')
+  expect(reply.textContent).toBe('Assistant: hello')
+})

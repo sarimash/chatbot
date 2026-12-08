@@ -53,7 +53,11 @@ function Summarize({ model }: { model: string }) {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <form onSubmit={handleSubmit} className="flex gap-2 pb-2">
+                <label htmlFor="page-url" className="sr-only">
+                  Page URL
+                </label>
                 <input
+                  id="page-url"
                   type="url"
                   required
                   value={url}
