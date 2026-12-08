@@ -11,6 +11,7 @@ function Chat({ model }: { model: string }) {
   const [systemPrompt, setSystemPrompt] = useState(() => load('systemPrompt', ''))
   
   const bottomRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const controllerRef = useRef<AbortController | null>(null)
 
   // Read out by screen readers: the finished reply, or that it was stopped (never each token)
@@ -25,6 +26,16 @@ function Chat({ model }: { model: string }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth'})
   }, [messages])
   
+  // when Send and Stop swap, the focused button disappears and focus falls back to the page.
+  // Put it back on the message box so keyboard users keep their place.
+  const wasLoading = useRef(loading)
+  useEffect(() => {
+    if (wasLoading.current !== loading && document.activeElement === document.body) {
+      inputRef.current?.focus()
+    }
+    wasLoading.current = loading
+  }, [loading])
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const text = input.trim()
@@ -133,6 +144,7 @@ function Chat({ model }: { model: string }) {
         </label>
         <textarea
           id="chat-input"
+          ref={inputRef}
           rows={2}
           value={input}
           placeholder="Ask something"
@@ -147,6 +159,7 @@ function Chat({ model }: { model: string }) {
         />
         {loading? (
           <button
+            key="stop"
             type="button"
             onClick={handleStop}
             className="rounded-lg bg-slate-700 px-4 text-white"
@@ -155,6 +168,7 @@ function Chat({ model }: { model: string }) {
           </button>
         ) : (
           <button
+            key="send"
             type="submit"
             disabled={!input.trim() || !model}
             className="rounded-lg bg-blue-600 px-4 text-white disabled:opacity-50"

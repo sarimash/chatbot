@@ -102,6 +102,8 @@ function App() {
           <button
             type="button"
             onClick={() => {
+              // The banner (and this button) disappears while reloading, so move focus somewhere that stays
+              document.getElementById('model')?.focus()
               setError(null)
               setModelsReady(false)
               loadModels()
