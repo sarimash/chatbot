@@ -132,7 +132,8 @@ test('a failed request shows the error and leaves no empty reply', async () => {
   render(<App />)
   await send('hi')
 
-  await screen.findByText("Can't reach LM studio. Is the server running?")
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe("Can't reach LM studio. Is the server running?")
   expect(bubbles()).toHaveLength(1)
 })
 
@@ -180,4 +181,35 @@ test('chat messages say who is speaking', async () => {
   const [question, reply] = bubbles()
   expect(question.textContent).toBe('You: hi')
   expect(reply.textContent).toBe('Assistant: hello')
+})
+
+test(`announces the finished reply once, not each token`, async () => {
+  render(<App />)
+  await send('hi')
+  await waitFor(() => expect(requests).toHaveLength(1))
+  const status = screen.getByRole('status')
+
+  push(chunk('Hel'))
+  await screen.findByText('Hel')
+  expect(status.textContent).toBe('')
+
+  push(chunk('lo'))
+  finish()
+  await screen.findByRole('button', { name: 'Send' })
+  expect(status.textContent).toBe('Assistant: Hello')
+})
+
+test('announces when a reply is stopped', async () => {
+  render(<App />)
+  const user = await send('hi')
+  await user.click(await screen.findByRole('button', { name: 'Stop'}))
+  await screen.findByRole('button', { name: 'Send' })
+  expect(screen.getByRole('status').textContent).toBe('Stopped.')
+})
+
+test('errors and the no-models banner are alerts', async () => {
+  mockLmStudio([])
+  render(<App />)
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe('No models found. Load one in LM studio, then try again.')
 })

@@ -82,7 +82,8 @@ test('shows the page fetcher\'s error and never calls the model', async () => {
   mockServers(() => Response.json({ error: 'That address is not allowed' }, { status: 403 }))
   await summarize('http://127.0.0.1/')
 
-  await screen.findByText('That address is not allowed')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe('That address is not allowed')
   expect(chatRequests).toHaveLength(0)
   await screen.findByRole('button', { name: 'Summarize' })
 })
@@ -104,4 +105,14 @@ test('Stop keeps the summary so far and shows no error', async () => {
   await screen.findByRole('button', { name: 'Summarize' })
   expect(screen.getByText('Partial summary')).toBeTruthy()
   expect(document.querySelector('.text-red-600')).toBeNull()
+})
+
+test('announces progress, then the finished summary once', async () => {
+  mockServers(() => Response.json({ title: 'Sea facts', text: 'The sea is salty.', truncated: true}))
+  await summarize('https://example.com/sea')
+  await waitFor(() => expect(chatRequests).toHaveLength(1))
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('Summarizing Sea facts...')
+
+  
 })

@@ -11,6 +11,8 @@ function Summarize({ model }: { model: string }) {
     const [truncated, setTruncated] = useState(false)
     const [summary, setSummary] = useState('')
     const [error, setError] = useState<string | null>(null)
+    // read out by screen readers: progress, then the finished summary
+    const [announcement, setAnnouncement] = useState('')
     const controllerRef = useRef<AbortController | null>(null)
 
     async function handleSubmit(e: FormEvent) {
@@ -22,6 +24,7 @@ function Summarize({ model }: { model: string }) {
         setSummary('')
         setError(null)
         setStatus('fetching')
+        setAnnouncement('Fetching the page...')
 
         const controller = new AbortController()
         controllerRef.current = controller
@@ -31,18 +34,30 @@ function Summarize({ model }: { model: string }) {
             setTitle(page.title)
             setTruncated(page.truncated)
             setStatus('summarizing')
+            setAnnouncement(`Summarizing ${page.title}...`)
 
+            let text = ''
             await streamChat(
                 model,
                 [
                     { role: 'system', content: SUMMARY_PROMPT },
                     { role: 'user', content: `${page.title}\n\n${page.text}` },
                 ],
-                (token) => setSummary((prev) => prev + token),
+                (token) => {
+                  text += token
+                  setSummary((prev) => prev + token)
+                },
                 controller.signal,
             ) 
+
+            const note = page.truncated ? ' Only the first part of the page was used.' : ''
+            setAnnouncement(`Summary of ${page.title}: ${text}${note}`)
         } catch (err) {
-            if (err instanceof DOMException && err.name === 'AbortError') return
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              setAnnouncement('Stopped.')
+              return
+            }
+            setAnnouncement('')
             setError(err instanceof Error ? err.message : 'Request failed')
         } finally {
             setStatus('idle')
@@ -94,8 +109,14 @@ function Summarize({ model }: { model: string }) {
                 </p>
               )}
               <p className="whitespace-pre-wrap">{summary}</p>
-              {error && <p className="py-2 text-red-600 dark:text-red-400">{error}</p>}
+              {error && (
+                <p role="alert" className="py-2 text-red-600 dark:text-red-400">
+                  {error}
+              </p>)}
             </div>
+            <p role="status" className="sr-only">
+              {announcement}
+            </p>
         </div>
     )
 }
