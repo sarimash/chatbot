@@ -51,7 +51,7 @@ function App() {
 
   return (
     <div className="mx-auto flex h-screen max-w-2xl flex-col p-4">
-      <header className="pb-2 flex items-center gap-2">
+      <header className="pb-2 flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-semibold">Chatbot</h1>
         <label htmlFor="model" className="text-sm">
           Model
@@ -63,7 +63,7 @@ function App() {
             setModel(e.target.value)
             save('model', e.target.value)
           }}
-          className="rounded-lg border border-slate-300 bg-transparent p-1 text-sm dark:border-slate-600 dark:bg-slate-900"
+          className="max-w-full rounded-lg border border-slate-500 bg-transparent p-1 text-sm dark:bg-slate-900"
         >
           {models.map((id) => (
             <option key={id} value={id}>
@@ -89,7 +89,7 @@ function App() {
             aria-controls={`panel-${t.id}`}
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
-            className={tab === t.id ? 'font-semibold' : 'text-slate-500'}
+            className={tab === t.id ? 'font-semibold' : 'text-slate-500 dark:text-slate-400'}
           >
             {t.label}
           </button>

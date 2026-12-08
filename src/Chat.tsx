@@ -23,10 +23,12 @@ function Chat({ model }: { model: string }) {
   }, [messages, loading])
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth'})
+    // Jump instead of gliding for people who've asked their system for less motion
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    bottomRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth'})
   }, [messages])
   
-  // when Send and Stop swap, the focused button disappears and focus falls back to the page.
+  // When Send and Stop swap, the focused button disappears and focus falls back to the page.
   // Put it back on the message box so keyboard users keep their place.
   const wasLoading = useRef(loading)
   useEffect(() => {
@@ -88,7 +90,7 @@ function Chat({ model }: { model: string }) {
     <div>
       <div className="pb-2 flex items-center gap-2">
         <details className="flex-1">
-          <summary id="system-prompt-label" className="cursor-pointer text-slate-500">System Prompt</summary>
+          <summary id="system-prompt-label" className="cursor-pointer text-slate-500 dark:text-slate-400">System Prompt</summary>
           <textarea
             aria-labelledby="system-prompt-label"
             rows={3}
@@ -98,14 +100,14 @@ function Chat({ model }: { model: string }) {
               setSystemPrompt(e.target.value)
               save('systemPrompt', e.target.value)
             }}
-            className="mt-2 w-full resize-none rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-600"
+            className="mt-2 w-full resize-none rounded-lg border border-slate-500 bg-transparent p-2"
           />
         </details>
         <button
           type="button"
           onClick={() => setMessages([])}
           disabled={loading}
-          className="rounded-lg border border-slate-300 px-2 text-sm disabled:opacity-50 dark:border-slate-600"
+          className="rounded-lg border border-slate-500 px-2 text-sm disabled:opacity-50"
         >
           New Chat
         </button>
@@ -118,8 +120,8 @@ function Chat({ model }: { model: string }) {
              data-role={m.role}
              className={
               m.role === 'user'
-                ? 'ml-auto max-w-[80%] whitespace-pre-wrap rounded-lg bg-blue-600 px-3 py-2 text-white'
-                : 'max-w-[80%] whitespace-pre-wrap rounded-lg bg-slate-100 px-3 py-2 dark:bg-slate-800'
+                ? 'ml-auto max-w-[80%] whitespace-pre-wrap break-words rounded-lg bg-blue-600 px-3 py-2 text-white'
+                : 'max-w-[80%] whitespace-pre-wrap break-words rounded-lg bg-slate-100 px-3 py-2 dark:bg-slate-800'
              }
           >
             <span className="sr-only">{m.role === 'user' ? 'You: ' : 'Assistant: '}</span>
@@ -155,7 +157,7 @@ function Chat({ model }: { model: string }) {
               e.currentTarget.form?.requestSubmit()
             }
           }}
-          className="flex-1 resize-none rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-600"
+          className="flex-1 resize-none rounded-lg border border-slate-500 bg-transparent p-2"
         />
         {loading? (
           <button

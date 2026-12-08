@@ -376,3 +376,20 @@ when: Using only the keyboard, I send a chat message, stop a reply, switch tabs 
 then: Everything works, and after each Stop focus is back in the message box or URL field
 status: pass
 date: 12/7/2026
+
+======================
+
+ticket: SCRUM-40 Contrast, zoom and motion
+given: The stack is running, with a chat containing a long URL
+when: I zoom to 200%, then narrow the window to 320 px wide, in light and dark mode
+then: Nothing scrolls sidways, long URLs wrap, and every control is visible and usable
+status: pass
+date: 12/7/2026
+
+ticket: SCRUM-40 Contrast, zoom and motion
+given: Reduced motion is turned on (Windows: Settings > Accessibility > Visual Effects > Animation effects off)
+when: I send a message in a chat long enough to scroll
+then: The list jumps straight to the newest message instead of gliding; the reply still streams in word by word
+status: pass
+date: 12/7/2026
+
