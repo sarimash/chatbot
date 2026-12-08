@@ -114,5 +114,11 @@ test('announces progress, then the finished summary once', async () => {
   const status = screen.getByRole('status')
   expect(status.textContent).toBe('Summarizing Sea facts...')
 
-  
+  push(chunk('The sea has salt.'))
+  await screen.findByText('The sea has salt.')
+  expect(status.textContent).toBe('Summarizing Sea facts...')
+
+  finish()
+  await screen.findByRole('button', { name: 'Summarize' })
+  expect(status.textContent).toBe('Summary of Sea facts: The sea has salt. Only the first part of the page was used.')
 })
