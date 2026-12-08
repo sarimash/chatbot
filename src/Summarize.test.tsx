@@ -122,3 +122,14 @@ test('announces progress, then the finished summary once', async () => {
   await screen.findByRole('button', { name: 'Summarize' })
   expect(status.textContent).toBe('Summary of Sea facts: The sea has salt. Only the first part of the page was used.')
 })
+
+test('Stop returns keyboard focus to the URL field', async () => {
+  mockServers(() => Response.json({ title: 'T', text: 'body', truncated: false}))
+  const user = await summarize('https://example.com/')
+  const stop = await screen.findByRole('button', { name: 'Stop' })
+  stop.focus()
+  await user.keyboard('{Enter}')
+
+  await screen.findByRole('button', { name: 'Summarize' })
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Page URL'}))
+})

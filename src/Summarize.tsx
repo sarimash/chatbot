@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { fetchPage, streamChat } from './api'
 
 const SUMMARY_PROMPT = 
@@ -14,6 +14,18 @@ function Summarize({ model }: { model: string }) {
     // read out by screen readers: progress, then the finished summary
     const [announcement, setAnnouncement] = useState('')
     const controllerRef = useRef<AbortController | null>(null)
+    const urlRef = useRef<HTMLInputElement>(null)
+
+    // When Summarize and Stop swap, the focused button disappears and focus falls back to the page.
+    // Put it back on the URL field so keyboard users keep their place.
+    const busy = status !== 'idle'
+    const wasBusy = useRef(busy)
+    useEffect (() => {
+      if (wasBusy.current !== busy && document.activeElement === document.body) {
+        urlRef.current?.focus()
+      }
+      wasBusy.current = busy
+    }, [busy])
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
@@ -73,6 +85,7 @@ function Summarize({ model }: { model: string }) {
                 </label>
                 <input
                   id="page-url"
+                  ref={urlRef}
                   type="url"
                   required
                   value={url}

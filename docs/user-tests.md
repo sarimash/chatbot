@@ -356,3 +356,23 @@ date: 11/8/2026
 
 ======================
 
+ticket: SCRUM-39 Keyboard and focus
+given: `docker compose up` is running in light mode, LM Studio running with a model loaded
+when: I tab and shift-tab through the whole page on both tabs, without using the mouse
+then: Focus moves in visual order, every control shows a visible blue focus ring, and focus is never trapped
+status: pass
+date: 12/7/2026
+
+ticket: SCRUM-39 Keyboard and focus
+given: The same, in dark mode
+when: I tab through the whole page on both tabs
+then: Every control shows a visible light blue focus ring
+status: pass
+date: 12/7/2026
+
+ticket: SCRUM-39 Keyboard and focus
+given: The stack is running
+when: Using only the keyboard, I send a chat message, stop a reply, switch tabs with the arrow keys, and summarize a page
+then: Everything works, and after each Stop focus is back in the message box or URL field
+status: pass
+date: 12/7/2026
