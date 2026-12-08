@@ -13,6 +13,9 @@ function Chat({ model }: { model: string }) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<AbortController | null>(null)
 
+  // Read out by screen readers: the finished reply, or that it was stopped (never each token)
+  const [announcement, setAnnouncement] = useState('')
+
   useEffect(() => {
     // Wait until streaming is done so we don't write on every token
     if (!loading) save('messages', messages)
@@ -31,6 +34,7 @@ function Chat({ model }: { model: string }) {
     setMessages([...history, { role: 'assistant', content: '' }])
     setInput('')
     setError(null)
+    setAnnouncement('')
     setLoading(true)
 
     const controller = new AbortController()
@@ -40,16 +44,22 @@ function Chat({ model }: { model: string }) {
       // The system prompt is sent with every request, but not stored in the visible history
       const prompt = systemPrompt.trim()
       const payload: Message[] = prompt ? [{role: 'system', content: prompt}, ...history] : history
+      let reply = ''
       await streamChat(model, payload, (token) => {
+        reply += token;
         setMessages((prev) => {
           const last = prev[prev.length -1]
           return [...prev.slice(0, -1), { ...last, content: last.content + token }]
         })
       }, controller.signal,
     )
+      setAnnouncement(`Assistant: ${reply}`)
     } catch (err) {
       // Stopping on purpose isn't an error, keep whatever text has arrived
-      if (err instanceof DOMException && err.name === 'AbortError') return
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setAnnouncement('Stopped.')
+        return
+      }
       setError(err instanceof Error ? err.message : 'Request failed')
     } finally {
       // don't leave an empty bubble behind if request failed or was stopped early
@@ -108,7 +118,14 @@ function Chat({ model }: { model: string }) {
         <div ref={bottomRef} />
       </div>
 
-      {error && <p className="py-2 text-red-600 dark:text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="py-2 text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
 
       <form onSubmit={handleSubmit} className="flex gap-2 pt-2">
         <label htmlFor="chat-input" className="sr-only">

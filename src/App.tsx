@@ -98,7 +98,7 @@ function App() {
 
       {modelsReady && models.length === 0 && (
         <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-100">
-          <p>{error ?? 'No models found. Load one in LM studio, then try again.'}</p>
+          <p role="alert">{error ?? 'No models found. Load one in LM studio, then try again.'}</p>
           <button
             type="button"
             onClick={() => {
