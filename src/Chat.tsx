@@ -24,11 +24,11 @@ function Chat({ model }: { model: string }) {
 
   useEffect(() => {
     // Jump instead of gliding for people who've asked their system for less motion
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce').matches
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     bottomRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth'})
   }, [messages])
   
-  // when Send and Stop swap, the focused button disappears and focus falls back to the page.
+  // When Send and Stop swap, the focused button disappears and focus falls back to the page.
   // Put it back on the message box so keyboard users keep their place.
   const wasLoading = useRef(loading)
   useEffect(() => {
