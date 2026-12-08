@@ -16,7 +16,7 @@ function App() {
   const [model, setModel] = useState('')
   const [modelsReady, setModelsReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<'chat' | 'summarize'>('chat')
+  const [tab, setTab] = useState<Tab>('chat')
 
   function loadModels() {
     getModels()
@@ -57,6 +57,7 @@ function App() {
           Model
         </label>
         <select
+          id="model"
           value={model}
           onChange={(e) => {
             setModel(e.target.value)
@@ -131,7 +132,8 @@ function App() {
         >
           <Summarize model={model} />
         </div>
-      </div>
+      </main>
+    </div>
   )
 }
 
