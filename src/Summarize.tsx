@@ -91,7 +91,7 @@ function Summarize({ model }: { model: string }) {
                   value={url}
                   placeholder="https://example.com/article"
                   onChange={(e) => setUrl(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-600"
+                  className="flex-1 rounded-lg border border-slate-500 bg-transparent p-2"
                 />
                 {status === 'idle' ? (
                     <button
@@ -114,14 +114,14 @@ function Summarize({ model }: { model: string }) {
                 )}
             </form>
          <div className="flex-1 overflow-y-auto py-2">
-              {status === 'fetching' && <p className="text-slate-500">Fetching the page...</p>}
+              {status === 'fetching' && <p className="text-slate-500 dark:text-slate-400">Fetching the page...</p>}
               {title && <h2 className="pb-2 text-lg font-semibold">{title}</h2>}
               {truncated && (
-                <p className="pb-2 text-sm text-slate-500">
+                <p className="pb-2 text-sm text-slate-500 dark:text-slate-400">
                   The page was long, so only the first part was summarized.
                 </p>
               )}
-              <p className="whitespace-pre-wrap">{summary}</p>
+              <p className="whitespace-pre-wrap break-words">{summary}</p>
               {error && (
                 <p role="alert" className="py-2 text-red-600 dark:text-red-400">
                   {error}
