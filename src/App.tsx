@@ -72,50 +72,49 @@ function App() {
           ))}
         </select>
       </header>
-    
-      <div
-        role="tablist"
-        aria-label="Mode"
-        onKeyDown={handleTabKeyDown}
-        className="flex gap-4 border-b border-slate-300 pb-2 dark:border-slate-600"
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            id={`tab-${t.id}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
-            className={tab === t.id ? 'font-semibold' : 'text-slate-500 dark:text-slate-400'}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {modelsReady && models.length === 0 && (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-100">
-          <p role="alert">{error ?? 'No models found. Load one in LM studio, then try again.'}</p>
-          <button
-            type="button"
-            onClick={() => {
-              // The banner (and this button) disappears while reloading, so move focus somewhere that stays
-              document.getElementById('model')?.focus()
-              setError(null)
-              setModelsReady(false)
-              loadModels()
-            }}
-            className="rounded-lg border border-amber-700 px-3 py-1"
-          >
-            Try again
-        </button>
-      </div>
-      )}
-      
       <main className="flex min-h-0 flex-1 flex-col">
+        <div
+          role="tablist"
+          aria-label="Mode"
+          onKeyDown={handleTabKeyDown}
+          className="flex gap-4 border-b border-slate-300 pb-2 dark:border-slate-600"
+        >
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              id={`tab-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              onClick={() => setTab(t.id)}
+              className={tab === t.id ? 'font-semibold' : 'text-slate-500 dark:text-slate-400'}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {modelsReady && models.length === 0 && (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-100">
+            <p role="alert">{error ?? 'No models found. Load one in LM studio, then try again.'}</p>
+            <button
+              type="button"
+              onClick={() => {
+                // The banner (and this button) disappears while reloading, so move focus somewhere that stays
+                document.getElementById('model')?.focus()
+                setError(null)
+                setModelsReady(false)
+                loadModels()
+              }}
+              className="rounded-lg border border-amber-700 px-3 py-1"
+            >
+              Try again
+          </button>
+        </div>
+        )}
+      
         <div
           id="panel-chat"
           role="tabpanel"
