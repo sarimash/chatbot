@@ -213,3 +213,34 @@ test('errors and the no-models banner are alerts', async () => {
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toBe('No models found. Load one in LM studio, then try again.')
 })
+
+test('clicking Send keeps keyboard focus on the message box', async () => {
+  render(<App />)
+  const user = userEvent.setup()
+  await screen.findByRole('option', { name: 'qwen-4b' })
+  const box = screen.getByRole('textbox', { name: 'Message' })
+  await user.type(box, 'hi')
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+
+  await screen.findByRole('button', { name: 'Stop' })
+  expect(document.activeElement).toBe(box)
+})
+
+test('Stop returns keyboard focus to the message box', async () => {
+  render(<App />)
+  const user = await send('hi')
+  const stop = await screen.findByRole('button', { name: 'Stop' })
+  stop.focus()
+  await user.keyboard('{Enter}')
+
+  await screen.findByRole('button', { name: 'Send' })
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Message'}))
+})
+
+test('Try again moves focus to the model picker', async () => {
+  mockLmStudio([])
+  render(<App />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Try again' }))
+  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Model' }))
+})
