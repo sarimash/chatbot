@@ -46,7 +46,7 @@ function Chat({ model }: { model: string }) {
       const payload: Message[] = prompt ? [{role: 'system', content: prompt}, ...history] : history
       let reply = ''
       await streamChat(model, payload, (token) => {
-        reply += token;
+        reply += token
         setMessages((prev) => {
           const last = prev[prev.length -1]
           return [...prev.slice(0, -1), { ...last, content: last.content + token }]

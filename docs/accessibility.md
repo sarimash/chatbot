@@ -24,7 +24,7 @@ Tools: axe DevTools (browser extension) and the Lighthouse accessibility audit i
 | 5 | Chat/Summarize Page tabs are plain buttons, selected tab only shown visually | 4.1.2 | header, all screens | Manual (code review) | SCRUM-37 | Fixed |
 | 6 | Chat bubbles show who is speaking only by position and color | 1.3.1 | Chat | Manual (code review) | SCRUM-37 | Fixed |
 | 7 | Page title is a generic "Chatbot" | 2.4.2 | All screens | Manual (code review) | SCRUM-37 | Fixed | Fixed |
-| 8 | Status messages, errors and the LM Studio banner aren't announced to screen readers | 4.1.3 | Chat, Summarize Page, banner | Manual (code review) | SCRUM-38 | Open |
+| 8 | Status messages, errors and the LM Studio banner aren't announced to screen readers | 4.1.3 | Chat, Summarize Page, banner | Manual (code review) | SCRUM-38 | Fixed |
 | 9 | Keyboard focus is lost when Send/Summarize swaps to Stop and back | 2.4.3 | Chat, Summarize Page | Manual (code review) | SCRUM-39 | Open |
 | 10 | Input borders 1.48:1 (light) and 2.36:1 (dark), need 3:1 | 1.4.11 | All inputs, model picker | Manual (calculated) | SCRUM-40 | Open |
 | 11 | "Fetching the page..." uses the same gray as #3 (3.74:1 in dark mode), shown too briefly for scanners | 1.4.3 | Summarize Page | Manual (code review) | SCRUM-40 | Open |
