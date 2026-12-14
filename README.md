@@ -44,7 +44,7 @@ Targets WCAG 2.1 Level AA, which covers Section 508's requirements for web conte
 - **Manual:** keyboard-only and screen-reader (NVDA with Chrome, plus a Narrator spot check) passes, with cases in [`docs/user-tests.md`](docs/user-tests.md).
 - **Covered:** labelled controls, ARIA tabs with arrow-key navigation, landmarks, announcements for progress, finished replies and errors (never word by word), visible focus that returns to the input after Stop, 4.5:1 text and 3:1 control contrast in light and dark mode, 200% zoom and 320 px reflow, and reduced motion.
 - **Results:** Lighthouse went from 3 failed accessibility audits to 0, and axe from 1 issue to 0. The audit and all findings are in [`docs/accessibility.md`](docs/accessibility.md).
-- **Known limitation:** a finished reply is read in full, so long replies take a while; press Ctrl to stop the speech.
+- **Known limitations:** a finished reply is read in full, so long replies take a while (press Ctrl to stop the speech.) In NVDA, the "Stopped." announcement is replaced by focus returning to the input.
 
 ## Page Fetcher API
 `POST /tools/fetch-page`, through nginx at `http://localhost:8080` (or Vite at `:5173` in development).
