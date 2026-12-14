@@ -36,13 +36,17 @@ function Summarize({ model }: { model: string }) {
         setSummary('')
         setError(null)
         setStatus('fetching')
-        setAnnouncement('Fetching the page...')
+        setAnnouncement('')
 
         const controller = new AbortController()
         controllerRef.current = controller
+        // Only announce fetching if it takes a moment. A fast failure would otherwise be read out first,
+        // then followed by a stale "fetching the page" announcement
+        const fetchingTimer = setTimeout(() => setAnnouncement('Fetching the page...'), 1000)
 
         try {
             const page = await fetchPage(url.trim(), controller.signal)
+            clearTimeout(fetchingTimer)
             setTitle(page.title)
             setTruncated(page.truncated)
             setStatus('summarizing')
@@ -72,6 +76,7 @@ function Summarize({ model }: { model: string }) {
             setAnnouncement('')
             setError(err instanceof Error ? err.message : 'Request failed')
         } finally {
+            clearTimeout(fetchingTimer)
             setStatus('idle')
             controllerRef.current = null
         }

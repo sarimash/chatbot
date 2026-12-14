@@ -393,3 +393,34 @@ then: The list jumps straight to the newest message instead of gliding; the repl
 status: pass
 date: 12/7/2026
 
+======================
+
+ticket: SCRUM-42 Screen reader
+given: NVDA with Chrome on http://localhost:8080
+when: I list landmarks and headings, then Tab through every control on both tabs
+then: Landmarks are banner and main, and every control announces its name, role and state (tabs say "selected, 1 of 2")
+status: done
+date: 12/13/2026
+
+ticket: SCRUM-42 Screen reader
+given: NVDA with Chrome, LM Studio running
+when: I send a message, then send another and press Stop
+then: The finished reply is read once starting with "Assistant:" (not word by word), and Stop is announced with focus back in Message
+status: done
+date: 12/13/2026
+
+ticket: SCRUM-42 Screen reader
+given: NVDA with Chrome, on Summarize Page
+when: I summarize a page, then try http://127.0.0.1/
+then: Progress and the finished summary are announced, and the error is read immediately
+status: done
+date: 12/13/2026
+
+ticket: SCRUM-42 Screen reader
+given: Windows Narrator with Chrome
+when: I send a message and summarize a page
+then: The finished reply and summary are both announced
+status: done
+date: 12/13/2026
+
+======================
