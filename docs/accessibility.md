@@ -6,7 +6,7 @@ Target: WCAG 2.1 Level AA, the standard Section 508 uses for web content.
 
 Tools: axe DevTools (browser extension) and the Lighthouse accessibility audit in Chrome DevTools, run on the production build at http://localhost:8080.
 
-| Screen | Lighthouse failed audiots (light) | Lighthouse failed audits (dark) | axe issues |
+| Screen | Lighthouse failed audits (light) | Lighthouse failed audits (dark) | axe issues |
 |---|---|---|---|
 | Chat, empty | 1 | 3 | 1 |
 | Chat, after a reply | 1 | 3 | 1 |
@@ -17,7 +17,7 @@ Tools: axe DevTools (browser extension) and the Lighthouse accessibility audit i
 
 Same tools and screens, after SCRUM-37 to SCRUM-42.
 
-| Screen | Lighthouse failed audiots (light) | Lighthouse failed audits (dark) | axe issues |
+| Screen | Lighthouse failed audits (light) | Lighthouse failed audits (dark) | axe issues |
 |---|---|---|---|
 | Chat, empty | 0 | 0 | 0 |
 | Chat, after a reply | 0 | 0 | 0 |
@@ -42,7 +42,8 @@ Same tools and screens, after SCRUM-37 to SCRUM-42.
 | 11 | "Fetching the page..." uses the same gray as #3 (3.74:1 in dark mode), shown too briefly for scanners | 1.4.3 | Summarize Page | Manual (code review) | SCRUM-40 | Fixed |
 | 12 | Smooth auto-scroll ignores the reduced-motion setting | Best practice (related: 2.3.3, AAA) | Chat | Manual (code review) | SCRUM-40 | Fixed |
 | 13 | Tab list sits outside any landmark | Best practice (related: 1.3.1) | All screens | automated test (axe-core, SCRUM-41) | SCRUM-41 | Fixed |
-| 14 | After a fast failure, a stale "Fetching the page" is read after the error | 4.1.3 | Summarize page | Manuall (NVDA, SCRUM-42) | SCRUM-42 | Fixed |
+| 14 | After a fast failure, a stale "Fetching the page" is read after the error | 4.1.3 | Summarize Page | Manual (NVDA, SCRUM-42) | SCRUM-42 | Fixed |
+| 15 | NVDA reads the refocused message box instead of the "Stopped." announcement | Not a failure (the stop is perceivable: focus and the Send button return) | Chat, Summarize Page | Manual (NVDA, SCRUM-42) | Known limitation |
 
-Automated tools (axe, Lighthouse) found 4 of these 14 issues: 3 in the browser runs and 1 from teh axe-core tests added in SCRUM-41. The rest came from code review and the screen reader pass.
+Automated tools (axe, Lighthouse) found 4 of these 14 issues: 3 in the browser runs and 1 from the axe-core tests added in SCRUM-41. The rest came from code review and the screen reader pass.
 
