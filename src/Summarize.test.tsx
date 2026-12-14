@@ -133,3 +133,22 @@ test('Stop returns keyboard focus to the URL field', async () => {
   await screen.findByRole('button', { name: 'Summarize' })
   expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Page URL'}))
 })
+
+test('a fast failure is not followed by a stale "Fetching" announcement', async () => {
+  mockServers(() => Response.json({ error: 'That address is not allowed' }, { status: 403 }))
+  await summarize('http://127.0.0.1/')
+  await screen.findByRole('alert')
+  expect(screen.getByRole('status').textContent).toBe('')
+})
+
+test('a slow fetch announces that it is fetching', async () => {
+  let respond!: (r: Response) => void
+  mockServers(() => new Promise<Response>((resolve) => (respond = resolve)) as unknown as Response)
+  await summarize('https://example.com/slow')
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('')
+
+  await waitFor(() => expect(status.textContent).toBe('Fetching the page...'), { timeout: 2000 })
+  respond(Response.json({ title: 'Slow', text: 'body', truncated: false }))
+  await waitFor(() => expect(status.textContent).toBe('Summarizing Slow...'))
+})
